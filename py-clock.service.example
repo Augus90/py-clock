@@ -1,0 +1,13 @@
+[Unit]
+Description=Reloj Pygame Modular
+After=network.target
+
+[Service]
+Environment=SDL_VIDEODRIVER=kmsdrm
+WorkingDirectory=/home/user
+ExecStart=/usr/bin/python3 /home/user/py-clock.py
+User=mono-pi
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
