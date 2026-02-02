@@ -2,6 +2,7 @@ import pygame
 import requests
 import threading
 import time
+import locale
 from datetime import datetime
 
 # --- CONFIGURACIÓN ---
@@ -11,6 +12,7 @@ CIUDAD = "Buenos_Aires"  # Cambia por tu ciudad
 BG_COLOR = (10, 10, 10)
 TEXT_COLOR = (255, 255, 255)
 SECONDARY_COLOR = (150, 150, 150)
+FONT = "/home/mono-pi/.local/share/fonts/digital-7/digital-7 (mono).ttf"
 
 class WeatherWidget:
     def __init__(self, font_size, pos, city):
@@ -27,14 +29,16 @@ class WeatherWidget:
         def fetch():
             try:
                 # Formato j1 devuelve un JSON detallado
-                url = f"https://wttr.in/{self.city}?format=j1"
+                url = f"https://wttr.in/{self.city}?format=j1&lang=es"
                 response = requests.get(url, timeout=10)
                 data = response.json()
                 
                 temp = data['current_condition'][0]['temp_C']
-                desc = data['current_condition'][0]['lang_es'] if 'lang_es' in data['current_condition'][0] else data['current_condition'][0]['weatherDesc'][0]['value']
+                desc = data['current_condition'][0]['lang_es'][0]['value'] if 'lang_es' in data['current_condition'][0] else data['current_condition'][0]['lang_es'][0]['value']
+                # desc = data['current_condition'][0]['lang_es'][0]['value']
+                feelsLike = data['current_condition'][0]['FeelsLikeC']
                 # Traducimos manualmente algunos estados comunes si wttr no lo hace
-                self.weather_info = f"{temp}°C | {desc}"
+                self.weather_info = f"{temp}°C ({feelsLike}°C) | {desc}"
                 self.last_update = time.time()
             except Exception as e:
                 self.weather_info = "Error de conexión"
@@ -53,8 +57,8 @@ class WeatherWidget:
         surface.blit(text_surf, rect)
 
 class DigitalClock:
-    def __init__(self, font_size, pos):
-        self.font = pygame.font.Font(None, font_size)
+    def __init__(self, font_style, font_size, pos):
+        self.font = pygame.font.Font(font_style, font_size)
         self.pos = pos
 
     def draw(self, surface):
@@ -69,7 +73,7 @@ class SimpleCalendar:
         self.pos = pos
 
     def draw(self, surface):
-        date_str = datetime.now().strftime("%A, %d de %B")
+        date_str = datetime.now().strftime("%A, %d of %B")
         text_surf = self.font.render(date_str, True, SECONDARY_COLOR)
         rect = text_surf.get_rect(center=self.pos)
         surface.blit(text_surf, rect)
@@ -88,7 +92,7 @@ def main():
 
     # --- INSTANCIAR MÓDULOS ---
     widgets = [
-        DigitalClock(180, (logic_size[0]//2, logic_size[1]//2 - 40)),
+        DigitalClock(FONT, 180, (logic_size[0]//2, logic_size[1]//2 - 40)),
         SimpleCalendar(50, (logic_size[0]//2, logic_size[1]//2 + 60)),
         WeatherWidget(40, (logic_size[0]//2, logic_size[1]//2 + 120), CIUDAD)
     ]
